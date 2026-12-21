@@ -28,7 +28,7 @@ run_fastTopics(
 
 \item{n_c}{Number of cores for parallel processing in DE analysis (default: 1).}
 
-\item{lfc.method}{Method for the DE log-fold-change step: "mcmc" (default, the random-walk MCMC used in the paper) or "laplace" (a fast, deterministic Fisher-information approximation). See \code{vignette("StepByStep")} for when to use each; "laplace" is recommended only for small-to-moderate numbers of topics at typical read depth.}
+\item{lfc.method}{Method for the DE log-fold-change step: "mcmc" (default, the random-walk MCMC used in the paper) or "laplace" (a fast, deterministic Fisher-information approximation). See \code{vignette("StepByStep")} for when to use each; "laplace" agrees closely with MCMC on simulated data with few topics but less on real data (median Jaccard about 0.9 at 15-25 topics), so "mcmc" is recommended for real data.}
 
 \item{...}{Additional arguments passed to \code{fastTopics::fit_topic_model()}.}
 }
