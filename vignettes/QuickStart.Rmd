@@ -201,6 +201,12 @@ cat("Estimated rank FDR, top 10% of significant cells:",
     round(cs_res$rank_fdr$fdr_top10, 2), "\n")
 ```
 
+The rank FDR is computed from 5,000 draws of the topic enrichment estimates
+(`fdr_draws`). A high rank FDR when calling the top 10% of significant cells
+means that the order of the top cells is within the noise of the S-LDSC
+estimates (see [Using fine-mapping results](#using-fine-mapping-results)
+below).
+
 ### UMAP visualization of cell scores
 
 UMAP embeds cells in 2D based on their topic loadings. Coloring by cell score
@@ -253,3 +259,14 @@ scores, while cells in low-enrichment topics score near the baseline.
   of each pipeline stage, diagnostic plots, and parameter explanations.
 - For a real analysis, use `chrs = 1:22` to run on all chromosomes.
 - Use `resume_from_step` to re-run specific steps without starting over.
+
+## Using fine-mapping results
+
+In our simulations with few causal variants (sparse settings), the S-LDSC
+estimates of the topic enrichments could be too noisy to rank the top cells
+reliably, which shows as a high rank FDR. When high-quality fine-mapping
+results are available, for example from fine-mapping with in-sample LD, SCADS
+can also use them: it estimates the topic enrichments from the fine-mapped
+variants and scores the cells with these. See [Fine-mapped topic
+enrichment](FineMappedAlternative.html) for this version and when to use it.
+

@@ -28,7 +28,9 @@ $$c_i = \frac{\sum_k\sum_j l_{ik} I_{kj} e_k v_j}{\sum_k\sum_j l_{ik} I_{kj} v_j
       = \sum_k w_{ik}\, e_k, \qquad \sum_k w_{ik} = 1$$
 
 where $l_{ik}$ is the cell's loading on topic $k$, $I_{kj}$ marks region $j$ as
-open in topic $k$, and $e_k$ is that topic's heritability enrichment from S-LDSC.
+open in topic $k$, and $e_k$ is that topic's heritability enrichment from S-LDSC
+(or from fine-mapping, see [Fine-mapped topic
+enrichment](FineMappedAlternative.html)).
 The weights $w_{ik} \propto l_{ik} s_k$ depend on the loadings and the topic
 annotation sizes $s_k$, and sum to one, so $c_i = 1$ when no topic is enriched.
 
@@ -97,7 +99,7 @@ The test is one-sided by default (`alternative = "greater"`, enrichment only);
 `alternative = "two.sided"` also flags significantly depleted cells.
 
 `get_cs()` sets which cells are ranked (`fdr_alpha`, default 0.05), the number
-of draws (`fdr_draws`, default 1000; 0 skips the rank FDR) and the seed
+of draws (`fdr_draws`, default 5,000; 0 skips the rank FDR) and the seed
 (`fdr_seed`). `rank_fdr()` computes it directly from the weights, enrichments
 and `Sigma`. With fewer than two significant cells the rank FDR is not defined.
 
@@ -108,6 +110,11 @@ cells, where cells from different topics compete, and falls as more cells are
 called, so it is not a cut-off rule. A high FDR at the top means the leading
 topics' enrichments are within noise of each other, and so is the order of
 their cells.
+
+**A high rank FDR at the top 10%** means that S-LDSC cannot separate the topics
+that compete for the top cells. If high-quality fine-mapping results are
+available, the topic enrichments can be estimated from them instead (see
+[Fine-mapped topic enrichment](FineMappedAlternative.html)).
 
 **The p-value and the rank FDR cover GWAS noise only.** Errors in the fitted
 loadings, or systematic differences between the S-LDSC and the true topic
@@ -151,6 +158,8 @@ ht <- cell_type_heterogeneity(
 subset(ht, fdr < 0.05)
 ```
 
+When you use the fine-mapped version, pass its enrichments and covariance
+instead (`sel$enrichment`, `sel$Sigma` of `select_enrichment()`).
 `groups` can be published cell-type labels, clusters, or any partition of the
 cells. Groups smaller than `min_cells` (default 20) are skipped and `NA` labels
 dropped. The result gives `cell_type`, `n`, the statistic, `p` and BH-adjusted

@@ -22,7 +22,7 @@ genome-wide)."><!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/li
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">scads</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.8.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.1</span>
       </span>
     </div>
 
@@ -69,13 +69,13 @@ genome-wide).</p>
 <span>  frq_prefix <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  Sigma <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  use_approximation <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  alternative <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"two.sided"</span>, <span class="st">"greater"</span><span class="op">)</span>,</span>
+<span>  alternative <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"greater"</span>, <span class="st">"two.sided"</span><span class="op">)</span>,</span>
 <span>  min_pct_blocks <span class="op">=</span> <span class="fl">1.7</span>,</span>
 <span>  block_coverage <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  small_annot <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"floor"</span>, <span class="st">"warn"</span><span class="op">)</span>,</span>
 <span>  min_prop_snps <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fdr_alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
-<span>  fdr_draws <span class="op">=</span> <span class="fl">1000</span>,</span>
+<span>  fdr_draws <span class="op">=</span> <span class="fl">5000</span>,</span>
 <span>  fdr_seed <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  chrs <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">22</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -121,11 +121,10 @@ covariance. Default <code>FALSE</code>; the jackknife is preferred, and one of
 
 
 <dt id="arg-alternative">alternative<a class="anchor" aria-label="anchor" href="#arg-alternative"></a></dt>
-<dd><p>Either <code>"two.sided"</code> (default, preserving previous
-behaviour) or <code>"greater"</code> for a one-sided test of enrichment. Under
-<code>"two.sided"</code>, cells that are significantly <em>depleted</em> (z &lt; 0) also pass
-FDR; if the scores are presented as disease relevance, <code>"greater"</code> is
-usually the intended test.</p></dd>
+<dd><p>Either <code>"greater"</code> (default), a one-sided test of
+enrichment (cell score &gt; 1), or <code>"two.sided"</code>, under which cells that are
+significantly <em>depleted</em> (z &lt; 0) also pass FDR. Before 0.9.0 the default
+was <code>"two.sided"</code>.</p></dd>
 
 
 <dt id="arg-min-pct-blocks">min_pct_blocks<a class="anchor" aria-label="anchor" href="#arg-min-pct-blocks"></a></dt>
@@ -157,7 +156,8 @@ FDR. Default 0.05.</p></dd>
 
 
 <dt id="arg-fdr-draws">fdr_draws<a class="anchor" aria-label="anchor" href="#arg-fdr-draws"></a></dt>
-<dd><p>Number of enrichment draws for the rank FDR. Default 1000.
+<dd><p>Number of enrichment draws for the rank FDR. Default 5000
+(1000 before 0.9.1).
 Set to 0 to skip it.</p></dd>
 
 
@@ -183,7 +183,8 @@ variance is zero or non-finite</p></li>
 <code><a href="rank_fdr.html">rank_fdr()</a></code> (<code>curve</code>, <code>mean_fdr</code>, <code>fdr_top10</code>, <code>n_sig</code>, <code>sig</code>); <code>NULL</code>
 if <code>fdr_draws = 0</code></p></li>
 <li><p>cs_dat: intermediate estimates for calculating cell score, including the
-normalised cell topic weights <code>W</code> and the floored-topic indicator <code>drop</code></p></li>
+normalised cell topic weights <code>W</code>, the floored-topic indicator <code>drop</code> and
+the topics floored for annotation size, <code>small</code> (as passed to <code><a href="rank_fdr.html">rank_fdr()</a></code>)</p></li>
 <li><p>topic_qc: one row per topic with the S-LDSC enrichment, <code>Prop._SNPs</code>,
 <code>pct_blocks</code>, <code>small</code> (below the size threshold), <code>negative</code> (negative
 enrichment) and <code>floored</code></p></li>
@@ -219,6 +220,17 @@ previous rule is used instead, flooring topics with S-LDSC <code>Prop._SNPs</cod
 FDR (<code><a href="rank_fdr.html">rank_fdr()</a></code>), computed among the significant cells (one-sided BH &lt;
 <code>fdr_alpha</code>) from the enrichments and <code>Sigma</code>.</p>
     </div>
+    <div id="fine-mapped-alternative">
+    <h2>Fine-mapped alternative</h2>
+
+
+<p>The topic enrichments can instead come from fine-mapping
+(<code><a href="finemap_enrichment.html">finemap_enrichment()</a></code>). <code><a href="select_enrichment.html">select_enrichment()</a></code> takes this function's result
+and the fine-mapped enrichments, applies the SCADS selection rule (the
+fine-mapped version only if the S-LDSC rank FDR at the top 10% of significant
+cells is above 0.1 and the fine-mapped one is lower) and scores the cells with
+the chosen version. See <code><a href="../articles/FineMappedAlternative.html">vignette("FineMappedAlternative")</a></code>.</p>
+    </div>
     <div id="references">
     <h2>References</h2>
     <p>Tashman KC, Cui R, O'Connor LJ, Neale BM, Finucane HK (2021).
@@ -227,7 +239,8 @@ regression. medRxiv 2021.03.13.21249938.</p>
     </div>
     <div id="see-also">
     <h2>See also</h2>
-    <div class="dont-index"><p><code><a href="ldsc_jackknife_cov.html">ldsc_jackknife_cov()</a></code>, <code><a href="annot_block_coverage.html">annot_block_coverage()</a></code>, <code><a href="rank_fdr.html">rank_fdr()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="ldsc_jackknife_cov.html">ldsc_jackknife_cov()</a></code>, <code><a href="annot_block_coverage.html">annot_block_coverage()</a></code>, <code><a href="rank_fdr.html">rank_fdr()</a></code>,
+<code><a href="select_enrichment.html">select_enrichment()</a></code></p></div>
     </div>
 
   </div>

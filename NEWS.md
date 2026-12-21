@@ -1,3 +1,26 @@
+# scads 0.9.1
+
+* Rank FDR: `rank_fdr()` (`n_draws`) and `get_cs()` (`fdr_draws`) default to
+  5,000 draws (was 1,000).
+* New `finemap_enrichment()`: topic enrichment from GWAS fine-mapping, an
+  alternative to S-LDSC. The PIP share of the fine-mapped variants (PIP >= 0.001)
+  in each topic's peaks over a locus- and frequency-matched chance share; the
+  covariance is a delete-one-block jackknife over 200 blocks of equal HapMap3
+  SNP counts.
+* New `select_enrichment()`: uses the fine-mapped enrichments only if S-LDSC
+  calls at least `min_cells` (default 20) significant cells and its rank FDR at
+  the top 10% of significant cells is above `gate` (default 0.1), and the
+  fine-mapped version calls at least `min_cells` cells with a lower rank FDR;
+  returns both rank FDRs, the version used, its enrichments, covariance and cell
+  scores.
+* New `score_cells()`: cell score, one-sided test and BH FDR from any topic
+  enrichments and covariance.
+* New `read_finemap_reference()` and `finemap_reference()` (reference SNPs, MAF
+  and jackknife blocks from the 1000 Genomes files) and `read_topic_beds()`
+  (the per-topic annotation regions used for S-LDSC).
+* `get_cs()`: `cs_dat` gains `small`.
+* New article `vignette("FineMappedAlternative")`.
+
 # scads 0.9.0
 
 * **Breaking:** `get_cs()` (and so `scads()`) defaults to the one-sided test,

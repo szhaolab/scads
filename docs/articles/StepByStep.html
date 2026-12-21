@@ -32,7 +32,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">scads</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.8.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.1</span>
       </span>
     </div>
 
@@ -63,7 +63,7 @@
     <div class="page-header toc-ignore">
       <h1 data-toc-skip>Step-by-Step Tutorial</h1>
             
-            <h4 data-toc-skip class="date">2026-11-13</h4>
+            <h4 data-toc-skip class="date">2026-12-21</h4>
       
 
       <div class="hidden name"><code>StepByStep.Rmd</code></div>
@@ -340,24 +340,21 @@ enough for the posterior to be approximately symmetric. Benchmarks
 against <code>n_s = 1000</code> MCMC:</p>
 <ul>
 <li>
-<strong>Recommended</strong> when the number of topics is
-small-to-moderate (<code>k &lt;= ~15</code>) at typical read depth
-(<code>&gt;= ~10,000</code> reads/cell): the binarized topic annotations
-are <strong>89-99% concordant</strong> with MCMC (Jaccard 0.89-0.99),
-while Step 1 runs <strong>~10-45x faster</strong> (e.g. a 3+ hour DE
-step finishes in ~8 minutes on a 452,000-peak, k=25 dataset).</li>
+<strong>Simulated data</strong> (7,500 cells, <code>k = 5</code>):
+the binarized topic annotations agree closely with MCMC (median Jaccard
+0.98; 0.91 after thinning to ~2,000 reads/cell), while Step 1 runs
+<strong>~10-45x faster</strong> (e.g. a ~3 hour DE step finishes in
+~8-10 minutes on a 452,000-peak, k=25 dataset).</li>
 <li>
-<strong>Use with care</strong> at high <code>k</code>
-(<code>&gt;= ~25</code>) or low read depth: expect ~84% annotation
-concordance, with the disagreement concentrated on
-<em>borderline-significant</em> peaks (<code>n_eff ~ 20-100</code>).
-Prefer the default <code>"mcmc"</code> if those marginal calls are
-important for your analysis.</li>
+<strong>Real data</strong> (<code>k &gt;= ~15</code>): agreement is
+lower, median Jaccard 0.89 (colon epithelium, <code>k = 15</code>) and
+0.90 (haematopoiesis, <code>k = 25</code>), so about one in ten
+annotated peaks differs, and single topics can differ more (Jaccard 0.38
+for one topic at <code>k = 25</code>).</li>
 </ul>
-<p>The number of topics matters more than read depth: at
-<code>k = 5</code>, thinning to ~2,000 reads/cell still gave 91%
-concordance. We keep <code>"mcmc"</code> as the default;
-<code>"laplace"</code> is an opt-in speed-up.</p>
+<p>We therefore keep <code>"mcmc"</code> as the default and recommend it
+for real data; <code>"laplace"</code> is an opt-in speed-up for
+simulations and exploratory runs.</p>
 <p><strong><code>baseline_method</code>:</strong> Controls how the null
 hypothesis is set for differential accessibility testing:</p>
 <table class="table">
@@ -560,7 +557,8 @@ needs the baseline and frequency file prefixes used for S-LDSC
 (<code>baseline_prefix</code>, <code>frq_prefix</code>);
 <code>chrs</code> must match the chromosomes S-LDSC was run on.</li>
 <li>Estimates how reliable the ranking of the significant cells is: the
-resolvable-error rank FDR (<code>rank_fdr</code>). Calling the top
+resolvable-error rank FDR (<code>rank_fdr</code>), from 5,000 draws of
+the enrichment estimates (<code>fdr_draws</code>). Calling the top
 <code>k</code> significant cells, a call counts as an error only if the
 cell is below the cut-off by more than one SD of the estimation noise of
 its score difference with the cells at the cut-off.</li>
@@ -647,8 +645,8 @@ accessibility profile.</li>
 accounting for variance in enrichment estimates and correlation between
 topic annotations.</li>
 <li>
-<strong><code>p_cell</code></strong>: Two-sided p-value for each
-cell’s score.</li>
+<strong><code>p_cell</code></strong>: One-sided p-value for each
+cell’s score (enrichment, <code>alternative = "greater"</code>).</li>
 <li>
 <strong><code>ldsc_res_table</code></strong>: Raw S-LDSC results per
 topic. The score uses these enrichments directly, without
@@ -666,8 +664,8 @@ more cells are called (see <code><a href="../reference/rank_fdr.html">?rank_fdr<
 <li>
 <strong><code>cs_dat</code></strong>: Intermediate values
 (<code>M_i</code>, <code>N_i</code>, the cell topic weights
-<code>W</code>, the floored-topic indicator <code>drop</code>) used in
-score computation.</li>
+<code>W</code>, the floored-topic indicator <code>drop</code>, the
+size-floored topics <code>small</code>) used in score computation.</li>
 <li>
 <strong><code>topic_qc</code></strong>: One row per topic: S-LDSC
 enrichment, <code>Prop._SNPs</code>, the percentage of 0.01 cM blocks
@@ -730,14 +728,14 @@ Cells dominated by a single topic form clusters.</p>
 <span><span class="co">#&gt; Using no_dims = 1, perplexity = 100.000000, and theta = 0.100000</span></span>
 <span><span class="co">#&gt; Computing input similarities...</span></span>
 <span><span class="co">#&gt; Building tree...</span></span>
-<span><span class="co">#&gt; Done in 0.06 seconds (sparsity = 0.769136)!</span></span>
+<span><span class="co">#&gt; Done in 0.07 seconds (sparsity = 0.769136)!</span></span>
 <span><span class="co">#&gt; Learning embedding...</span></span>
-<span><span class="co">#&gt; Iteration 50: error is 48.722003 (50 iterations in 0.04 seconds)</span></span>
+<span><span class="co">#&gt; Iteration 50: error is 48.722003 (50 iterations in 0.03 seconds)</span></span>
 <span><span class="co">#&gt; Iteration 100: error is 48.722003 (50 iterations in 0.03 seconds)</span></span>
 <span><span class="co">#&gt; Iteration 150: error is 48.722003 (50 iterations in 0.03 seconds)</span></span>
 <span><span class="co">#&gt; Iteration 200: error is 48.722003 (50 iterations in 0.03 seconds)</span></span>
 <span><span class="co">#&gt; Iteration 250: error is 48.722003 (50 iterations in 0.03 seconds)</span></span>
-<span><span class="co">#&gt; Iteration 300: error is 0.446991 (50 iterations in 0.04 seconds)</span></span>
+<span><span class="co">#&gt; Iteration 300: error is 0.446991 (50 iterations in 0.03 seconds)</span></span>
 <span><span class="co">#&gt; Iteration 350: error is 0.440582 (50 iterations in 0.03 seconds)</span></span>
 <span><span class="co">#&gt; Iteration 400: error is 0.440534 (50 iterations in 0.03 seconds)</span></span>
 <span><span class="co">#&gt; Iteration 450: error is 0.440535 (50 iterations in 0.03 seconds)</span></span>
@@ -745,14 +743,14 @@ Cells dominated by a single topic form clusters.</p>
 <span><span class="co">#&gt; Iteration 550: error is 0.440536 (50 iterations in 0.03 seconds)</span></span>
 <span><span class="co">#&gt; Iteration 600: error is 0.440536 (50 iterations in 0.03 seconds)</span></span>
 <span><span class="co">#&gt; Iteration 650: error is 0.440536 (50 iterations in 0.03 seconds)</span></span>
-<span><span class="co">#&gt; Iteration 700: error is 0.440536 (50 iterations in 0.03 seconds)</span></span>
+<span><span class="co">#&gt; Iteration 700: error is 0.440536 (50 iterations in 0.04 seconds)</span></span>
 <span><span class="co">#&gt; Iteration 750: error is 0.440536 (50 iterations in 0.03 seconds)</span></span>
 <span><span class="co">#&gt; Iteration 800: error is 0.440536 (50 iterations in 0.03 seconds)</span></span>
 <span><span class="co">#&gt; Iteration 850: error is 0.440536 (50 iterations in 0.03 seconds)</span></span>
 <span><span class="co">#&gt; Iteration 900: error is 0.440536 (50 iterations in 0.03 seconds)</span></span>
 <span><span class="co">#&gt; Iteration 950: error is 0.440536 (50 iterations in 0.03 seconds)</span></span>
 <span><span class="co">#&gt; Iteration 1000: error is 0.440536 (50 iterations in 0.03 seconds)</span></span>
-<span><span class="co">#&gt; Fitting performed in 0.66 seconds.</span></span></code></pre></div>
+<span><span class="co">#&gt; Fitting performed in 0.65 seconds.</span></span></code></pre></div>
 <p><img src="StepByStep_files/figure-html/unnamed-chunk-24-1.png" alt="" width="768"></p>
 </div>
 </div>
@@ -930,8 +928,9 @@ including:
 cells</li>
 <li>
 <code>cs_dat</code>: Intermediate <code>M_i</code>,
-<code>N_i</code>, the cell topic weights <code>W</code> and the
-floored-topic indicator <code>drop</code>
+<code>N_i</code>, the cell topic weights <code>W</code>, the
+floored-topic indicator <code>drop</code> and the size-floored topics
+<code>small</code>
 </li>
 <li>
 <code>topic_qc</code>: Per-topic size check and flooring
@@ -985,6 +984,26 @@ cluster with <code>mc.cores</code>.</td>
 </tbody>
 </table>
 </div>
+</div>
+<div class="section level2">
+<h2 id="using-fine-mapping-results">Using fine-mapping results<a class="anchor" aria-label="anchor" href="#using-fine-mapping-results"></a>
+</h2>
+<p>In our simulations with few causal variants (sparse settings), the
+S-LDSC estimates of the topic enrichments could be too noisy to rank the
+top cells reliably, which shows as a high rank FDR. When high-quality
+fine-mapping results are available, for example from fine-mapping with
+in-sample LD, SCADS can also use them: it estimates the topic
+enrichments from the fine-mapped variants and scores the cells with
+these. See <a href="FineMappedAlternative.html">Fine-mapped topic
+enrichment</a> for this version and when to use it.</p>
+<p>The fine-mapped version needs the fine-mapping results, the topic
+annotation BED files written in Step 2 and the 1000 Genomes reference
+files already downloaded for S-LDSC:</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fm</span>  <span class="op">&lt;-</span> <span class="fu"><a href="../reference/finemap_enrichment.html">finemap_enrichment</a></span><span class="op">(</span><span class="va">susie</span>,                                  <span class="co"># snp, pip, chr, pos, locus</span></span>
+<span>                          <span class="fu"><a href="../reference/read_topic_beds.html">read_topic_beds</a></span><span class="op">(</span><span class="va">output_dir</span>, nTopics <span class="op">=</span> <span class="va">n_topics</span><span class="op">)</span>,</span>
+<span>                          <span class="fu"><a href="../reference/finemap_reference.html">read_finemap_reference</a></span><span class="op">(</span>ldscore_dir <span class="op">=</span> <span class="va">ldscore_dir</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">sel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/select_enrichment.html">select_enrichment</a></span><span class="op">(</span><span class="va">cs_res</span>, <span class="va">fm</span><span class="op">)</span>   <span class="co"># both rank FDRs, the version used, its cell scores</span></span></code></pre></div>
 </div>
   </div>
 

@@ -27,7 +27,10 @@
 #' and therefore genuinely enriched.
 #'
 #' @section Choice of Sigma:
-#' Use [ldsc_jackknife_cov()]. The annotation-correlation approximation is *not*
+#' Use [ldsc_jackknife_cov()] for the S-LDSC enrichments, and the `Sigma` of
+#' [finemap_enrichment()] (also a block jackknife) for the fine-mapped ones;
+#' [select_enrichment()] returns the chosen version's `enrichment` and `Sigma`
+#' together. The annotation-correlation approximation is *not*
 #' adequate here: the statistic is orthogonal to the constant direction, which is
 #' exactly where that approximation errs, and on null simulations it makes the
 #' test conservative at every threshold. The test is also sensitive to the level
@@ -50,16 +53,18 @@
 #'
 #' @param topic_res Topic-model results with `Pmat` (peaks x topics) and `Lmat`
 #'   (cells x topics), as returned by [run_fastTopics()].
-#' @param enrichment Length-K vector of topic enrichment estimates.
+#' @param enrichment Length-K vector of topic enrichment estimates: the S-LDSC
+#'   enrichments, or the fine-mapped ones ([finemap_enrichment()]); the
+#'   `enrichment` of [select_enrichment()] is the version the selection rule chose.
 #' @param Sigma `K x K` covariance of `enrichment`; the `Sigma` element of
-#'   [ldsc_jackknife_cov()].
+#'   [ldsc_jackknife_cov()], [finemap_enrichment()] or [select_enrichment()].
 #' @param groups Character or factor vector of cell-type labels, one per cell,
 #'   in the row order of `topic_res$Lmat`. `NA` labels are dropped.
 #' @param min_cells Groups smaller than this are skipped. Default 20.
 #' @param p_adjust_method Passed to [stats::p.adjust()]. Default `"BH"`.
 #' @return A data frame with one row per cell type: `cell_type`, `n`, `stat`
 #'   (\eqn{T_g}), `p`, `fdr`, sorted by p-value.
-#' @seealso [ldsc_jackknife_cov()], [get_cs()]
+#' @seealso [ldsc_jackknife_cov()], [get_cs()], [select_enrichment()]
 #' @export
 cell_type_heterogeneity <- function(topic_res, enrichment, Sigma, groups,
                                     min_cells = 20, p_adjust_method = "BH") {

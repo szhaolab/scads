@@ -1,8 +1,9 @@
-pandoc: 3.6.3
+pandoc: 3.1.11.1
 pkgdown: 2.1.1
 pkgdown_sha: ~
 articles:
+  FineMappedAlternative: FineMappedAlternative.html
   HeterogeneityTest: HeterogeneityTest.html
   QuickStart: QuickStart.html
   StepByStep: StepByStep.html
-last_built: 2026-11-13T18:36Z
+last_built: 2026-12-21T14:12Z

@@ -44,15 +44,16 @@
 #'
 #' @param W `I x K` matrix of cell topic weights, rows summing to one
 #'   (`w_ik` proportional to `l_ik` times the number of peaks in topic `k`).
-#' @param enrichment Length-K vector of raw S-LDSC enrichment estimates.
+#' @param enrichment Length-K vector of raw topic enrichment estimates: S-LDSC,
+#'   or fine-mapped ([finemap_enrichment()]).
 #' @param Sigma `K x K` covariance of `enrichment`, e.g. the `Sigma` element of
-#'   [ldsc_jackknife_cov()].
+#'   [ldsc_jackknife_cov()] or of [finemap_enrichment()].
 #' @param small Logical length-K vector, `TRUE` for topics floored for their
 #'   annotation size (always contribute `e_k = 1`).
 #' @param alpha BH level defining significant cells. Default 0.05.
 #' @param pct Percentages of significant cells at which to evaluate the FDR.
 #'   Default `1:50`.
-#' @param n_draws Number of enrichment draws. Default 1000.
+#' @param n_draws Number of enrichment draws. Default 5000 (1000 before 0.9.1).
 #' @param seed Optional random seed, for reproducibility.
 #' @param chunk Draws processed at a time, to bound memory. Default 100.
 #' @return A list with
@@ -65,10 +66,12 @@
 #'
 #'   With fewer than two significant cells the FDR is undefined: `curve` is
 #'   `NULL` and `mean_fdr`, `fdr_top10` are `NA`.
-#' @seealso [get_cs()], which calls this and returns the result as `rank_fdr`.
+#' @seealso [get_cs()], which calls this and returns the result as `rank_fdr`;
+#'   [select_enrichment()], which compares the rank FDR of the S-LDSC and the
+#'   fine-mapped enrichments.
 #' @export
 rank_fdr <- function(W, enrichment, Sigma, small = rep(FALSE, length(enrichment)),
-                     alpha = 0.05, pct = 1:50, n_draws = 1000, seed = NULL,
+                     alpha = 0.05, pct = 1:50, n_draws = 5000, seed = NULL,
                      chunk = 100) {
   K <- length(enrichment)
   if (ncol(W) != K) stop("W must have ", K, " columns, one per topic")

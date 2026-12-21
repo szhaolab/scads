@@ -32,7 +32,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">scads</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.8.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.1</span>
       </span>
     </div>
 
@@ -100,7 +100,9 @@ as open in topic
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>,
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>e</mi><mi>k</mi></msub><annotation encoding="application/x-tex">e_k</annotation></semantics></math>
-is that topic’s heritability enrichment from S-LDSC. The weights
+is that topic’s heritability enrichment from S-LDSC (or from
+fine-mapping, see <a href="FineMappedAlternative.html">Fine-mapped topic
+enrichment</a>). The weights
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo>∝</mo><msub><mi>l</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msub><mi>s</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">w_{ik} \propto l_{ik} s_k</annotation></semantics></math>
 depend on the loadings and the topic annotation sizes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>k</mi></msub><annotation encoding="application/x-tex">s_k</annotation></semantics></math>,
@@ -182,13 +184,13 @@ is the share of false calls, averaged over draws.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fdr</span> <span class="op">~</span> <span class="va">pct</span>, data <span class="op">=</span> <span class="va">rf</span><span class="op">$</span><span class="va">curve</span>, type <span class="op">=</span> <span class="st">"l"</span>,</span>
 <span>     xlab <span class="op">=</span> <span class="st">"top % of significant cells"</span>, ylab <span class="op">=</span> <span class="st">"estimated rank FDR"</span><span class="op">)</span></span></code></pre></div>
 <p><code>p_cell</code> is <code>NA</code> where the variance is zero, so
-it always aligns with <code>cs</code>.
-<code>alternative = "greater"</code> gives a one-sided test of
-enrichment; the default is two-sided, which also flags significantly
-depleted cells.</p>
+it always aligns with <code>cs</code>. The test is one-sided by default
+(<code>alternative = "greater"</code>, enrichment only);
+<code>alternative = "two.sided"</code> also flags significantly depleted
+cells.</p>
 <p><code><a href="../reference/get_cs.html">get_cs()</a></code> sets which cells are ranked
 (<code>fdr_alpha</code>, default 0.05), the number of draws
-(<code>fdr_draws</code>, default 1000; 0 skips the rank FDR) and the
+(<code>fdr_draws</code>, default 5,000; 0 skips the rank FDR) and the
 seed (<code>fdr_seed</code>). <code><a href="../reference/rank_fdr.html">rank_fdr()</a></code> computes it
 directly from the weights, enrichments and <code>Sigma</code>. With
 fewer than two significant cells the rank FDR is not defined.</p>
@@ -201,6 +203,10 @@ highest for the very top cells, where cells from different topics
 compete, and falls as more cells are called, so it is not a cut-off
 rule. A high FDR at the top means the leading topics’ enrichments are
 within noise of each other, and so is the order of their cells.</p>
+<p><strong>A high rank FDR at the top 10%</strong> means that S-LDSC
+cannot separate the topics that compete for the top cells. If
+high-quality fine-mapping results are available, the topic enrichments
+can be estimated from them instead (see <a href="FineMappedAlternative.html">Fine-mapped topic enrichment</a>).</p>
 <p><strong>The p-value and the rank FDR cover GWAS noise only.</strong>
 Errors in the fitted loadings, or systematic differences between the
 S-LDSC and the true topic enrichments, are not included; in simulations
@@ -257,11 +263,14 @@ never has to be estimated.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">ht</span>, <span class="va">fdr</span> <span class="op">&lt;</span> <span class="fl">0.05</span><span class="op">)</span></span></code></pre></div>
-<p><code>groups</code> can be published cell-type labels, clusters, or
-any partition of the cells. Groups smaller than <code>min_cells</code>
-(default 20) are skipped and <code>NA</code> labels dropped. The result
-gives <code>cell_type</code>, <code>n</code>, the statistic,
-<code>p</code> and BH-adjusted <code>fdr</code>, sorted by p-value.</p>
+<p>When you use the fine-mapped version, pass its enrichments and
+covariance instead (<code>sel$enrichment</code>, <code>sel$Sigma</code>
+of <code><a href="../reference/select_enrichment.html">select_enrichment()</a></code>). <code>groups</code> can be
+published cell-type labels, clusters, or any partition of the cells.
+Groups smaller than <code>min_cells</code> (default 20) are skipped and
+<code>NA</code> labels dropped. The result gives <code>cell_type</code>,
+<code>n</code>, the statistic, <code>p</code> and BH-adjusted
+<code>fdr</code>, sorted by p-value.</p>
 </div>
 <div class="section level3">
 <h3 id="interpreting-the-results-1">Interpreting the results<a class="anchor" aria-label="anchor" href="#interpreting-the-results-1"></a>

@@ -1,0 +1,283 @@
+---
+title: "Fine-mapped topic enrichment and when to use it"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fine-mapped topic enrichment and when to use it}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, collapse = TRUE, comment = "#>",
+                      fig.width = 6, fig.height = 4)
+```
+
+SCADS scores each cell from the heritability enrichment of the topics it
+loads on. By default the topic enrichments come from S-LDSC. This vignette
+describes an alternative computed from GWAS fine-mapping, and when to use it.
+
+## When to use it
+
+S-LDSC uses the whole genome and is the default. In sparse settings, with few
+causal variants, its estimates can be too noisy to separate the topics that
+compete for the top cells, and the rank FDR (`rank_fdr()`, returned by
+`get_cs()`) shows this: a high rank FDR at the top of the ranking means that the
+order of the top cells is within the noise of the enrichment estimates.
+Fine-mapping places the GWAS signal at individual variants, so when
+high-quality fine-mapping results are available, for example from fine-mapping
+with in-sample LD, the share of fine-mapped signal in each topic's peaks gives a
+second estimate of the topic enrichments, with its own noise.
+
+**If the rank FDR of the S-LDSC version is higher than a threshold and
+fine-mapping results are available, you can use the fine-mapped version.**
+Compute the rank FDR of both versions, each with its own enrichments, its own
+covariance and its own significant cells, and use the fine-mapped version if it
+ranks the top cells more reliably. `select_enrichment()` makes this comparison
+and returns the scores of the version chosen.
+
+### The selection rule used in the paper
+
+In the SCADS paper we used the following rule, which is the default of
+`select_enrichment()`. The rank FDR is computed at the top 10% of significant
+cells (one-sided BH < 0.05 against a score of 1) for both versions, with the
+annotation-size floor of `get_cs()`, 5,000 draws and seed 1. A rank FDR needs at
+least 20 significant cells (two cells in the top 10%); with fewer it is not
+defined. Then:
+
+| S-LDSC | Fine-mapped | Version used |
+|---|---|---|
+| fewer than 20 significant cells | any | S-LDSC |
+| rank FDR ≤ 0.1 | any | S-LDSC |
+| rank FDR > 0.1 | at least 20 significant cells and a lower rank FDR | **fine-mapped** |
+| rank FDR > 0.1 | fewer than 20 significant cells, or an equal or higher rank FDR | S-LDSC |
+
+So the fine-mapped version is used only if the S-LDSC ranking of the top cells
+is unreliable (rank FDR above the threshold of 0.1) **and** the fine-mapped
+enrichments rank the cells more reliably. It never replaces S-LDSC when S-LDSC
+calls (almost) no cells: the rule repairs a ranking, it does not add
+detections. The threshold and the minimum number of cells are the arguments
+`gate` and `min_cells` of `select_enrichment()`. In the paper's simulations the
+rule used the fine-mapped version in about a quarter of the GWAS replicates,
+mostly in the settings with few causal variants; in its real-data analyses the
+S-LDSC rank FDR at the top 10% was 0.09 or lower, so S-LDSC was used
+throughout.
+
+## What you need
+
+1. **The S-LDSC version**: the result of `get_cs()` (Step 4 of the
+   [Step-by-Step Tutorial](StepByStep.html)), or its enrichments and their
+   block-jackknife covariance.
+2. **Fine-mapping of the GWAS**: one row per variant and locus, with the
+   variant's rsID, its posterior inclusion probability (PIP) and, if available,
+   its chromosome, position and locus id, for example from SuSiE run on each
+   genome-wide significant locus. The fine-mapping should be of high quality,
+   ideally with LD from the GWAS sample itself (in-sample LD): a reference
+   panel that differs from the GWAS sample can distort the PIPs. Positions must
+   be on the genome build of the
+   topic annotations (hg19 for the S-LDSC reference data used by SCADS). Use
+   fine-mapping without functional priors: PIPs informed by functional
+   annotations would favour topics whose peaks overlap those annotations.
+3. **The topic annotation regions**: the per-topic peak sets SCADS built for
+   S-LDSC, the `k<k>_output/k<k>_annotations.bed` files in the output
+   directory, read with `read_topic_beds()`.
+4. **A reference panel**: SNP positions and minor allele frequencies, and
+   the HapMap3 regression SNPs that define the jackknife blocks. These are the
+   1000 Genomes EUR files you already downloaded for S-LDSC
+   (`1000G_EUR_Phase3_plink/`, `1000G_Phase3_frq/` and
+   `1000G_Phase3_weights_hm3_no_MHC/`; see [Getting Started](QuickStart.html)),
+   read with `read_finemap_reference()`.
+
+## The fine-mapped enrichment
+
+`finemap_enrichment()` computes, for topic $k$,
+
+$$e_k = \frac{\text{share}_k}{\text{chance}_k}, \qquad
+\text{share}_k = \frac{\sum_j \text{PIP}_j\, 1[j \in \text{topic } k]}{\sum_j \text{PIP}_j}$$
+
+over the fine-mapped variants $j$ with PIP ≥ 0.001 (the input threshold of
+SCAVENGE), each variant keeping its largest PIP.
+
+**Chance share.** The denominator is the share expected by chance at the same
+loci and allele frequencies. For each locus (the locus ids of the input or,
+without them, variants clustered at gaps larger than 500 kb), take the
+reference SNPs within 250 kb of its fine-mapped variants and stratify them into
+7 MAF bins (0, 0.01, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5). Within each bin compute the
+share of these SNPs that lie in topic $k$, and average the bins weighted by the
+locus's PIP mass in each bin (variants get their MAF from the reference by
+rsID). $\text{chance}_k$ averages the loci, weighted by their PIP mass. Matching
+on locus and frequency compares each fine-mapped variant with SNPs from the same
+region and of similar frequency, so that the denser open chromatin of gene-rich
+GWAS regions, and differences between common and rare variants, are not read as
+enrichment.
+
+**Covariance.** $\Sigma$ is the delete-one-block jackknife covariance of the
+enrichments over 200 contiguous blocks with equal numbers of HapMap3
+regression SNPs: deleting a block removes its variants from the PIP shares,
+with the chance shares held fixed.
+
+The enrichment, its covariance and the size floor then enter the cell score,
+its test, the rank FDR and the heterogeneity test exactly as the S-LDSC ones
+do.
+
+## Running it
+
+```{r real, eval=FALSE}
+library(scads)
+
+## S-LDSC version: Step 4 of the Step-by-Step Tutorial
+cs_res <- get_cs(topic_res = out1, ldsc_res_dir = output_dir, trait = trait,
+                 nTopics = n_topics, baseline_prefix = baseline_pref,
+                 frq_prefix = frq_pref)
+
+## inputs of the fine-mapped version
+ref  <- read_finemap_reference(ldscore_dir = ldscore_dir)       # 1000G EUR, hg19
+beds <- read_topic_beds(output_dir, nTopics = n_topics)          # k<k>_annotations.bed
+susie <- data.table::fread("IBD_susie_finemapping.txt.gz")      # snp, pip, chr, pos, locus
+
+fm <- finemap_enrichment(susie, beds, ref)
+fm$topic_table          # enrichment, se, share, chance per topic
+
+## the selection rule
+sel <- select_enrichment(cs_res, fm)
+sel$fdr_top10           # rank FDR at the top 10%: S-LDSC and fine-mapped
+sel$version             # "sldsc" or "finemap"
+sel$reason
+
+## downstream analyses use the chosen version
+head(sel$cells)         # cs, z_cell, p_cell, fdr_cell, var_cell
+ht <- cell_type_heterogeneity(out1, sel$enrichment, sel$Sigma,
+                              groups = cell_type_labels)
+```
+
+`read_finemap_reference()` takes the directory of the S-LDSC reference data, or
+the three prefixes `onekg_path`, `frqfile_pref` and `weights_pref` that
+`scads()` also takes; it reads about 10 million SNPs in a few minutes.
+
+**Fine-mapping input.** `finemap_enrichment()` recognises the column names
+`snp`/`rsid`, `pip`/`susie_pip`, `chr`, `pos`/`bp` and `locus_id`/`locus`; give
+others with `cols`, e.g. `cols = c(pip = "PIP", locus = "region")`. Without
+`chr` and `pos`, positions are taken from the reference by rsID. From `susieR`
+fits, one per locus, build the table as
+
+```{r susie, eval=FALSE}
+susie <- do.call(rbind, lapply(names(fits), function(l) {
+  data.frame(snp = names(fits[[l]]$pip), pip = fits[[l]]$pip,
+             chr = loci[[l]]$chr, pos = loci[[l]]$pos, locus = l)
+}))
+```
+
+where `loci[[l]]` holds the chromosome and positions of the variants of locus
+`l`, in the order of the fit.
+
+## A small example
+
+The example below uses simulated data small enough to run here: a reference
+panel of 40,000 SNPs on four chromosomes, three topics of 1,500 peaks each, and
+fine-mapping of 80 loci whose causal variants lie in topic-2 peaks at 40% of
+loci and in topic-1 peaks at 15%.
+
+```{r toy-data}
+library(scads)
+set.seed(11)
+snps <- data.frame(chr = rep(1:4, each = 10000), snp = paste0("rs", 1:40000),
+                   bp = rep(seq(2000, by = 2000, length.out = 10000), 4),
+                   maf = round(runif(40000, 0.005, 0.5), 3))
+ref <- finemap_reference(snps, hm3 = snps[seq(1, 40000, by = 20), ], n_blocks = 40)
+
+peaks <- function(i) data.frame(chr = paste0("chr", snps$chr[i]),
+                                start = snps$bp[i] - 500, end = snps$bp[i] + 500)
+inner <- which((seq_len(40000) - 1) %% 10000 %in% 5:9994)   # away from chromosome ends
+idx   <- sample(inner, 4500)
+beds  <- list(k1 = peaks(idx[1:1500]), k2 = peaks(idx[1501:3000]),
+              k3 = peaks(idx[3001:4500]))
+
+causal <- c(sample(idx[1501:3000], 32), sample(idx[1:1500], 12),
+            sample(setdiff(inner, idx), 36))
+susie <- do.call(rbind, lapply(seq_along(causal), function(l) {
+  j <- causal[l] + (-5:5)                     # the causal variant and 10 neighbours
+  p <- runif(11); p[6] <- 0
+  pc <- runif(1, 0.4, 0.9)                    # PIP of the causal variant
+  p <- (1 - pc) * p / sum(p); p[6] <- pc
+  data.frame(snp = snps$snp[j], chr = snps$chr[j], pos = snps$bp[j], pip = p, locus = l)
+}))
+head(susie)
+```
+
+The fine-mapped enrichments:
+
+```{r toy-fm}
+fm <- finemap_enrichment(susie, beds, ref)
+fm$topic_table
+```
+
+Cells: 900 cells in three groups, each dominated by one topic. In practice the
+cell topic weights come from the topic model (`select_enrichment()` builds them
+from `topic_res`, or takes them from a `get_cs()` result).
+
+```{r toy-cells}
+n <- 300
+W <- rbind(cbind(runif(n, .6, .9), runif(n, 0, .2), runif(n, 0, .2)),
+           cbind(runif(n, 0, .2), runif(n, .6, .9), runif(n, 0, .2)),
+           cbind(runif(n, 0, .2), runif(n, 0, .2), runif(n, .6, .9)))
+W <- W / rowSums(W)
+```
+
+Suppose S-LDSC estimated topics 1 and 2 as about equally enriched, with large
+standard errors:
+
+```{r toy-select}
+sldsc <- list(enrichment = c(k1 = 5.2, k2 = 5.6, k3 = 1.3),
+              Sigma = diag(c(2.2, 2.4, 0.3)^2))
+sel <- select_enrichment(sldsc, fm, W = W)
+sel$fdr_top10
+sel$n_sig
+sel$version
+```
+
+With precise S-LDSC estimates (rank FDR at or below 0.1) the rule keeps S-LDSC,
+whatever the fine-mapped rank FDR:
+
+```{r toy-select2}
+sldsc2 <- list(enrichment = c(k1 = 2.5, k2 = 8, k3 = 1),
+               Sigma = diag(c(0.6, 0.7, 0.2)^2))
+select_enrichment(sldsc2, fm, W = W)$version
+```
+
+## Reading the two rank FDRs
+
+Each rank FDR is the expected share of the top 10% of a version's significant
+cells that are detectably worse than the cut-off, given that version's
+estimation noise (see [Cell and cell-type level scores and
+p-values](HeterogeneityTest.html) for the definition). The two curves of the
+first example:
+
+```{r toy-curves}
+cs <- sel$rank_fdr$sldsc$curve
+cf <- sel$rank_fdr$finemap$curve
+plot(fdr ~ pct, data = cs, type = "l", lwd = 2, col = "grey40", ylim = c(0, 1),
+     xlab = "top % of significant cells called", ylab = "estimated rank FDR")
+lines(fdr ~ pct, data = cf, lwd = 2, col = "steelblue")
+abline(v = 10, h = 0.1, lty = 3)
+legend("topright", c("S-LDSC", "fine-mapped"), col = c("grey40", "steelblue"),
+       lwd = 2, bty = "n")
+```
+
+- **S-LDSC at or below 0.1.** The S-LDSC ranking is reliable and is used; the
+  fine-mapped number is reported but does not change the analysis.
+- **S-LDSC above 0.1, fine-mapped lower.** S-LDSC cannot separate the topics
+  that compete for the top cells, and the fine-mapped enrichments can. The
+  fine-mapped version is used for the scores, the significant cells, the
+  heterogeneity test and the reported rank FDR.
+- **Both above 0.1, fine-mapped not lower.** Neither version ranks the top
+  cells reliably; S-LDSC is kept. Read the rank FDR curve at larger fractions,
+  where it is usually lower, and treat the order of the very top cells with
+  caution.
+- **Different numbers of significant cells.** Each version has its own
+  significant cells; the rule compares the reliability of the rankings, not the
+  numbers of cells.
+
+Report both rank FDRs and the version used (`sel$fdr_top10`, `sel$version`).
+As for S-LDSC, the rank FDR of the fine-mapped version covers the estimation
+noise of the enrichments, here the sampling noise of the fine-mapped shares
+across the genome; errors in the fitted topic loadings, and errors of the
+fine-mapping itself, are not included.

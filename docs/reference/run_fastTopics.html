@@ -19,7 +19,7 @@ the factor matrices along with differential expression results."><!-- mathjax --
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">scads</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.8.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.1</span>
       </span>
     </div>
 
@@ -91,7 +91,7 @@ the factor matrices along with differential expression results.</p>
 
 
 <dt id="arg-lfc-method">lfc.method<a class="anchor" aria-label="anchor" href="#arg-lfc-method"></a></dt>
-<dd><p>Method for the DE log-fold-change step: "mcmc" (default, the random-walk MCMC used in the paper) or "laplace" (a fast, deterministic Fisher-information approximation). See <code><a href="../articles/StepByStep.html">vignette("StepByStep")</a></code> for when to use each; "laplace" is recommended only for small-to-moderate numbers of topics at typical read depth.</p></dd>
+<dd><p>Method for the DE log-fold-change step: "mcmc" (default, the random-walk MCMC used in the paper) or "laplace" (a fast, deterministic Fisher-information approximation). See <code><a href="../articles/StepByStep.html">vignette("StepByStep")</a></code> for when to use each; "laplace" agrees closely with MCMC on simulated data with few topics but less on real data (median Jaccard about 0.9 at 15-25 topics), so "mcmc" is recommended for real data.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

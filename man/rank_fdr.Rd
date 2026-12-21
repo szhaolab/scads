@@ -11,7 +11,7 @@ rank_fdr(
   small = rep(FALSE, length(enrichment)),
   alpha = 0.05,
   pct = 1:50,
-  n_draws = 1000,
+  n_draws = 5000,
   seed = NULL,
   chunk = 100
 )
@@ -20,10 +20,11 @@ rank_fdr(
 \item{W}{\verb{I x K} matrix of cell topic weights, rows summing to one
 (\code{w_ik} proportional to \code{l_ik} times the number of peaks in topic \code{k}).}
 
-\item{enrichment}{Length-K vector of raw S-LDSC enrichment estimates.}
+\item{enrichment}{Length-K vector of raw topic enrichment estimates: S-LDSC,
+or fine-mapped (\code{\link[=finemap_enrichment]{finemap_enrichment()}}).}
 
 \item{Sigma}{\verb{K x K} covariance of \code{enrichment}, e.g. the \code{Sigma} element of
-\code{\link[=ldsc_jackknife_cov]{ldsc_jackknife_cov()}}.}
+\code{\link[=ldsc_jackknife_cov]{ldsc_jackknife_cov()}} or of \code{\link[=finemap_enrichment]{finemap_enrichment()}}.}
 
 \item{small}{Logical length-K vector, \code{TRUE} for topics floored for their
 annotation size (always contribute \code{e_k = 1}).}
@@ -33,7 +34,7 @@ annotation size (always contribute \code{e_k = 1}).}
 \item{pct}{Percentages of significant cells at which to evaluate the FDR.
 Default \code{1:50}.}
 
-\item{n_draws}{Number of enrichment draws. Default 1000.}
+\item{n_draws}{Number of enrichment draws. Default 5000 (1000 before 0.9.1).}
 
 \item{seed}{Optional random seed, for reproducibility.}
 
@@ -101,5 +102,7 @@ FDR; such runs cannot be detected from the run itself.
 }
 
 \seealso{
-\code{\link[=get_cs]{get_cs()}}, which calls this and returns the result as \code{rank_fdr}.
+\code{\link[=get_cs]{get_cs()}}, which calls this and returns the result as \code{rank_fdr};
+\code{\link[=select_enrichment]{select_enrichment()}}, which compares the rank FDR of the S-LDSC and the
+fine-mapped enrichments.
 }

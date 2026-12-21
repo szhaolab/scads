@@ -9,6 +9,12 @@ The goal of `scads` is to provide a statistical framework for integrating GWAS a
 - **Conda** (Miniconda or Anaconda) — needed to manage Python dependencies
 - **Git**
 
+## System requirements
+
+- **Operating systems:** tested on Linux (Rocky Linux 8, x86_64) with R 4.3.3 and on macOS 14 (Apple Silicon) with R 4.3.2; Python 3.11 in the `polyfun` conda environment (Step 3).
+- **Dependencies:** the R packages listed in `DESCRIPTION` (CRAN and Bioconductor; Step 4) and the Python packages of polyFUN and LDSC (Step 3).
+- **Hardware:** no non-standard hardware. The demo runs on a desktop computer (under 1 GB of memory). Full datasets need more: in the SCADS paper, topic modelling of 33,819 cells × 452,004 peaks used up to about 195 GB of memory on a compute node with 16 CPUs, and a 10,484-cell dataset about 16 GB.
+
 ## Installation
 
 > **Typical install time:** ~40 minutes on a normal desktop computer if starting with fresh R (tested on macOS Apple Silicon with a ~20 MB/s connection). The dominant cost is Step 4 (Bioconductor dependencies) for first-time installs on a fresh R  (~33 min) . Reference data download time (Step 6) will vary with internet speed.
@@ -171,7 +177,16 @@ scads_res <- scads(
 )
 ```
 
-See the [quick start](https://szhaolab.github.io/scads/articles/QuickStart.html) and the [step-by-step tutorial](https://szhaolab.github.io/scads/articles/StepByStep.html) for complete examples.
+### Demo
+
+- **Data:** the package ships a small simulated dataset, `data("demo_count_matrix")`, and GWAS summary statistics for chromosome 10, `system.file("extdata", "SIM_sumstats_chr10.txt.gz", package = "scads")`.
+- **Instructions:** follow the [quick start](https://szhaolab.github.io/scads/articles/QuickStart.html).
+- **Expected output:** a score, one-sided p-value and FDR for every cell, plus the topic enrichments; a saved copy of the result is `system.file("extdata", "demo_results.rds", package = "scads")`.
+- **Expected run time on a desktop computer:** about 1 minute for topic modelling and about 8 minutes per topic for S-LDSC on the chromosome 10 demo (see the run-time table in the quick start).
+
+To reproduce the main figures of the SCADS paper, see [scads_paper](https://github.com/szhaolab/scads_paper).
+
+See the [quick start](https://szhaolab.github.io/scads/articles/QuickStart.html) and the [step-by-step tutorial](https://szhaolab.github.io/scads/articles/StepByStep.html) for complete examples. In sparse settings, when high-quality fine-mapping results are available (for example with in-sample LD), SCADS can also estimate the topic enrichments from fine-mapping: [Fine-mapped topic enrichment](https://szhaolab.github.io/scads/articles/FineMappedAlternative.html) describes this version, when to use it (when the S-LDSC rank FDR is high) and the selection rule used in the SCADS paper (`select_enrichment()`).
 
 # Reference
 

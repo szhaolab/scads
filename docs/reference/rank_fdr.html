@@ -23,7 +23,7 @@ of such an error when the enrichments are drawn from N(e_hat, Sigma)."><!-- math
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">scads</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.8.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.1</span>
       </span>
     </div>
 
@@ -69,7 +69,7 @@ of such an error when the enrichments are drawn from <code>N(e_hat, Sigma)</code
 <span>  small <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">enrichment</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  pct <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">50</span>,</span>
-<span>  n_draws <span class="op">=</span> <span class="fl">1000</span>,</span>
+<span>  n_draws <span class="op">=</span> <span class="fl">5000</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  chunk <span class="op">=</span> <span class="fl">100</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -85,12 +85,13 @@ of such an error when the enrichments are drawn from <code>N(e_hat, Sigma)</code
 
 
 <dt id="arg-enrichment">enrichment<a class="anchor" aria-label="anchor" href="#arg-enrichment"></a></dt>
-<dd><p>Length-K vector of raw S-LDSC enrichment estimates.</p></dd>
+<dd><p>Length-K vector of raw topic enrichment estimates: S-LDSC,
+or fine-mapped (<code><a href="finemap_enrichment.html">finemap_enrichment()</a></code>).</p></dd>
 
 
 <dt id="arg-sigma">Sigma<a class="anchor" aria-label="anchor" href="#arg-sigma"></a></dt>
 <dd><p><code>K x K</code> covariance of <code>enrichment</code>, e.g. the <code>Sigma</code> element of
-<code><a href="ldsc_jackknife_cov.html">ldsc_jackknife_cov()</a></code>.</p></dd>
+<code><a href="ldsc_jackknife_cov.html">ldsc_jackknife_cov()</a></code> or of <code><a href="finemap_enrichment.html">finemap_enrichment()</a></code>.</p></dd>
 
 
 <dt id="arg-small">small<a class="anchor" aria-label="anchor" href="#arg-small"></a></dt>
@@ -108,7 +109,7 @@ Default <code>1:50</code>.</p></dd>
 
 
 <dt id="arg-n-draws">n_draws<a class="anchor" aria-label="anchor" href="#arg-n-draws"></a></dt>
-<dd><p>Number of enrichment draws. Default 1000.</p></dd>
+<dd><p>Number of enrichment draws. Default 5000 (1000 before 0.9.1).</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -170,7 +171,9 @@ FDR; such runs cannot be detected from the run itself.</p>
     </div>
     <div id="see-also">
     <h2>See also</h2>
-    <div class="dont-index"><p><code><a href="get_cs.html">get_cs()</a></code>, which calls this and returns the result as <code>rank_fdr</code>.</p></div>
+    <div class="dont-index"><p><code><a href="get_cs.html">get_cs()</a></code>, which calls this and returns the result as <code>rank_fdr</code>;
+<code><a href="select_enrichment.html">select_enrichment()</a></code>, which compares the rank FDR of the S-LDSC and the
+fine-mapped enrichments.</p></div>
     </div>
 
   </div>

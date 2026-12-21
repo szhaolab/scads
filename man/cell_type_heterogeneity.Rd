@@ -17,10 +17,12 @@ cell_type_heterogeneity(
 \item{topic_res}{Topic-model results with \code{Pmat} (peaks x topics) and \code{Lmat}
 (cells x topics), as returned by \code{\link[=run_fastTopics]{run_fastTopics()}}.}
 
-\item{enrichment}{Length-K vector of topic enrichment estimates.}
+\item{enrichment}{Length-K vector of topic enrichment estimates: the S-LDSC
+enrichments, or the fine-mapped ones (\code{\link[=finemap_enrichment]{finemap_enrichment()}}); the
+\code{enrichment} of \code{\link[=select_enrichment]{select_enrichment()}} is the version the selection rule chose.}
 
 \item{Sigma}{\verb{K x K} covariance of \code{enrichment}; the \code{Sigma} element of
-\code{\link[=ldsc_jackknife_cov]{ldsc_jackknife_cov()}}.}
+\code{\link[=ldsc_jackknife_cov]{ldsc_jackknife_cov()}}, \code{\link[=finemap_enrichment]{finemap_enrichment()}} or \code{\link[=select_enrichment]{select_enrichment()}}.}
 
 \item{groups}{Character or factor vector of cell-type labels, one per cell,
 in the row order of \code{topic_res$Lmat}. \code{NA} labels are dropped.}
@@ -66,7 +68,10 @@ and therefore genuinely enriched.
 
 \section{Choice of Sigma}{
 
-Use \code{\link[=ldsc_jackknife_cov]{ldsc_jackknife_cov()}}. The annotation-correlation approximation is \emph{not}
+Use \code{\link[=ldsc_jackknife_cov]{ldsc_jackknife_cov()}} for the S-LDSC enrichments, and the \code{Sigma} of
+\code{\link[=finemap_enrichment]{finemap_enrichment()}} (also a block jackknife) for the fine-mapped ones;
+\code{\link[=select_enrichment]{select_enrichment()}} returns the chosen version's \code{enrichment} and \code{Sigma}
+together. The annotation-correlation approximation is \emph{not}
 adequate here: the statistic is orthogonal to the constant direction, which is
 exactly where that approximation errs, and on null simulations it makes the
 test conservative at every threshold. The test is also sensitive to the level
@@ -91,5 +96,5 @@ topic-model uncertainty, as the cell score variance does.
 }
 
 \seealso{
-\code{\link[=ldsc_jackknife_cov]{ldsc_jackknife_cov()}}, \code{\link[=get_cs]{get_cs()}}
+\code{\link[=ldsc_jackknife_cov]{ldsc_jackknife_cov()}}, \code{\link[=get_cs]{get_cs()}}, \code{\link[=select_enrichment]{select_enrichment()}}
 }

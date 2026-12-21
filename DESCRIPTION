@@ -1,6 +1,6 @@
 Package: scads
 Title: Single-Cell ATAC-seq Disease Scoring via Topic Modeling and S-LDSC
-Version: 0.9.0
+Version: 0.9.1
 Authors@R: c(
     person("Liyang", "Yu", role = c("aut", "cre"), email = "liyang.yu@dartmouth.edu"),
     person("Siming", "Zhao", role = "aut"))
@@ -9,7 +9,9 @@ Description: Computes per-cell disease relevance scores from single-cell
     model (via fastTopics), creates topic-specific genomic annotations,
     runs stratified LD score regression (S-LDSC), and combines enrichment
     estimates with cell-level topic loadings to produce a cell-level
-    disease score.
+    disease score. A topic enrichment from GWAS fine-mapping is available
+    as an alternative to S-LDSC, with a rule, based on the rank FDR of the
+    cell ranking, that chooses between the two.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

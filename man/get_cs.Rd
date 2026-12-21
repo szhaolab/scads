@@ -19,7 +19,7 @@ get_cs(
   small_annot = c("floor", "warn"),
   min_prop_snps = NULL,
   fdr_alpha = 0.05,
-  fdr_draws = 1000,
+  fdr_draws = 5000,
   fdr_seed = 1,
   chrs = 1:22
 )
@@ -69,7 +69,8 @@ coverage.}
 \item{fdr_alpha}{BH level defining the significant cells ranked by the rank
 FDR. Default 0.05.}
 
-\item{fdr_draws}{Number of enrichment draws for the rank FDR. Default 1000.
+\item{fdr_draws}{Number of enrichment draws for the rank FDR. Default 5000
+(1000 before 0.9.1).
 Set to 0 to skip it.}
 
 \item{fdr_seed}{Random seed for the rank FDR draws. Default 1.}
@@ -91,7 +92,8 @@ variance is zero or non-finite
 \code{\link[=rank_fdr]{rank_fdr()}} (\code{curve}, \code{mean_fdr}, \code{fdr_top10}, \code{n_sig}, \code{sig}); \code{NULL}
 if \code{fdr_draws = 0}
 \item cs_dat: intermediate estimates for calculating cell score, including the
-normalised cell topic weights \code{W} and the floored-topic indicator \code{drop}
+normalised cell topic weights \code{W}, the floored-topic indicator \code{drop} and
+the topics floored for annotation size, \code{small} (as passed to \code{\link[=rank_fdr]{rank_fdr()}})
 \item topic_qc: one row per topic with the S-LDSC enrichment, \code{Prop._SNPs},
 \code{pct_blocks}, \code{small} (below the size threshold), \code{negative} (negative
 enrichment) and \code{floored}
@@ -136,11 +138,22 @@ FDR (\code{\link[=rank_fdr]{rank_fdr()}}), computed among the significant cells 
 \code{fdr_alpha}) from the enrichments and \code{Sigma}.
 }
 
+\section{Fine-mapped alternative}{
+
+The topic enrichments can instead come from fine-mapping
+(\code{\link[=finemap_enrichment]{finemap_enrichment()}}). \code{\link[=select_enrichment]{select_enrichment()}} takes this function's result
+and the fine-mapped enrichments, applies the SCADS selection rule (the
+fine-mapped version only if the S-LDSC rank FDR at the top 10\% of significant
+cells is above 0.1 and the fine-mapped one is lower) and scores the cells with
+the chosen version. See \code{vignette("FineMappedAlternative")}.
+}
+
 \references{
 Tashman KC, Cui R, O'Connor LJ, Neale BM, Finucane HK (2021).
 Significance testing for small annotations in stratified LD-Score
 regression. medRxiv 2021.03.13.21249938.
 }
 \seealso{
-\code{\link[=ldsc_jackknife_cov]{ldsc_jackknife_cov()}}, \code{\link[=annot_block_coverage]{annot_block_coverage()}}, \code{\link[=rank_fdr]{rank_fdr()}}
+\code{\link[=ldsc_jackknife_cov]{ldsc_jackknife_cov()}}, \code{\link[=annot_block_coverage]{annot_block_coverage()}}, \code{\link[=rank_fdr]{rank_fdr()}},
+\code{\link[=select_enrichment]{select_enrichment()}}
 }

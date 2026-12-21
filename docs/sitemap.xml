@@ -1,6 +1,7 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>/404.html</loc></url>
 <url><loc>/LICENSE-text.html</loc></url>
+<url><loc>/articles/FineMappedAlternative.html</loc></url>
 <url><loc>/articles/HeterogeneityTest.html</loc></url>
 <url><loc>/articles/QuickStart.html</loc></url>
 <url><loc>/articles/StepByStep.html</loc></url>
@@ -13,8 +14,11 @@
 <url><loc>/reference/build_sldsc_command.html</loc></url>
 <url><loc>/reference/cell_type_heterogeneity.html</loc></url>
 <url><loc>/reference/compute_lfc_stats2.html</loc></url>
+<url><loc>/reference/compute_lfc_stats_laplace.html</loc></url>
 <url><loc>/reference/compute_topic_pvalues.html</loc></url>
 <url><loc>/reference/demo_count_matrix.html</loc></url>
+<url><loc>/reference/finemap_enrichment.html</loc></url>
+<url><loc>/reference/finemap_reference.html</loc></url>
 <url><loc>/reference/get_annot_beds.html</loc></url>
 <url><loc>/reference/get_average_bg.html</loc></url>
 <url><loc>/reference/get_cs.html</loc></url>
@@ -25,9 +29,12 @@
 <url><loc>/reference/pred_baseline_mu0.html</loc></url>
 <url><loc>/reference/prep_gcEffects_input.html</loc></url>
 <url><loc>/reference/rank_fdr.html</loc></url>
+<url><loc>/reference/read_topic_beds.html</loc></url>
 <url><loc>/reference/run_fastTopics.html</loc></url>
 <url><loc>/reference/run_sldsc.html</loc></url>
 <url><loc>/reference/scads.html</loc></url>
 <url><loc>/reference/scads_log.html</loc></url>
+<url><loc>/reference/score_cells.html</loc></url>
+<url><loc>/reference/select_enrichment.html</loc></url>
 </urlset>
 

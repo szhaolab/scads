@@ -32,7 +32,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">scads</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.8.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.1</span>
       </span>
     </div>
 
@@ -63,7 +63,7 @@
     <div class="page-header toc-ignore">
       <h1 data-toc-skip>Getting Started</h1>
             
-            <h4 data-toc-skip class="date">2026-11-13</h4>
+            <h4 data-toc-skip class="date">2026-12-21</h4>
       
 
       <div class="hidden name"><code>QuickStart.Rmd</code></div>
@@ -311,6 +311,11 @@ call:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Estimated rank FDR, top 10% of significant cells:"</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">cs_res</span><span class="op">$</span><span class="va">rank_fdr</span><span class="op">$</span><span class="va">fdr_top10</span>, <span class="fl">2</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Estimated rank FDR, top 10% of significant cells: 0.24</span></span></code></pre></div>
+<p>The rank FDR is computed from 5,000 draws of the topic enrichment
+estimates (<code>fdr_draws</code>). A high rank FDR when calling the top
+10% of significant cells means that the order of the top cells is within
+the noise of the S-LDSC estimates (see <a href="#using-fine-mapping-results">Using fine-mapping results</a>
+below).</p>
 <div class="section level3">
 <h3 id="umap-visualization-of-cell-scores">UMAP visualization of cell scores<a class="anchor" aria-label="anchor" href="#umap-visualization-of-cell-scores"></a>
 </h3>
@@ -370,6 +375,18 @@ chromosomes.</li>
 <li>Use <code>resume_from_step</code> to re-run specific steps without
 starting over.</li>
 </ul>
+</div>
+<div class="section level2">
+<h2 id="using-fine-mapping-results">Using fine-mapping results<a class="anchor" aria-label="anchor" href="#using-fine-mapping-results"></a>
+</h2>
+<p>In our simulations with few causal variants (sparse settings), the
+S-LDSC estimates of the topic enrichments could be too noisy to rank the
+top cells reliably, which shows as a high rank FDR. When high-quality
+fine-mapping results are available, for example from fine-mapping with
+in-sample LD, SCADS can also use them: it estimates the topic
+enrichments from the fine-mapped variants and scores the cells with
+these. See <a href="FineMappedAlternative.html">Fine-mapped topic
+enrichment</a> for this version and when to use it.</p>
 </div>
   </div>
 

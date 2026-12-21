@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">scads</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.8.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.1</span>
       </span>
     </div>
 
@@ -44,6 +44,22 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="0.9.1" id="scads-091">scads 0.9.1<a class="anchor" aria-label="anchor" href="#scads-091"></a></h2>
+<ul><li>Rank FDR: <code><a href="../reference/rank_fdr.html">rank_fdr()</a></code> (<code>n_draws</code>) and <code><a href="../reference/get_cs.html">get_cs()</a></code> (<code>fdr_draws</code>) default to 5,000 draws (was 1,000).</li>
+<li>New <code><a href="../reference/finemap_enrichment.html">finemap_enrichment()</a></code>: topic enrichment from GWAS fine-mapping, an alternative to S-LDSC. The PIP share of the fine-mapped variants (PIP &gt;= 0.001) in each topic’s peaks over a locus- and frequency-matched chance share; the covariance is a delete-one-block jackknife over 200 blocks of equal HapMap3 SNP counts.</li>
+<li>New <code><a href="../reference/select_enrichment.html">select_enrichment()</a></code>: uses the fine-mapped enrichments only if S-LDSC calls at least <code>min_cells</code> (default 20) significant cells and its rank FDR at the top 10% of significant cells is above <code>gate</code> (default 0.1), and the fine-mapped version calls at least <code>min_cells</code> cells with a lower rank FDR; returns both rank FDRs, the version used, its enrichments, covariance and cell scores.</li>
+<li>New <code><a href="../reference/score_cells.html">score_cells()</a></code>: cell score, one-sided test and BH FDR from any topic enrichments and covariance.</li>
+<li>New <code><a href="../reference/finemap_reference.html">read_finemap_reference()</a></code> and <code><a href="../reference/finemap_reference.html">finemap_reference()</a></code> (reference SNPs, MAF and jackknife blocks from the 1000 Genomes files) and <code><a href="../reference/read_topic_beds.html">read_topic_beds()</a></code> (the per-topic annotation regions used for S-LDSC).</li>
+<li>
+<code><a href="../reference/get_cs.html">get_cs()</a></code>: <code>cs_dat</code> gains <code>small</code>.</li>
+<li>New article <code><a href="../articles/FineMappedAlternative.html">vignette("FineMappedAlternative")</a></code>.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="0.9.0" id="scads-090">scads 0.9.0<a class="anchor" aria-label="anchor" href="#scads-090"></a></h2>
+<ul><li>
+<strong>Breaking:</strong> <code><a href="../reference/get_cs.html">get_cs()</a></code> (and so <code><a href="../reference/scads.html">scads()</a></code>) defaults to the one-sided test, <code>alternative = "greater"</code>; use <code>alternative = "two.sided"</code> for the previous behaviour.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="0.8.0" id="scads-080">scads 0.8.0<a class="anchor" aria-label="anchor" href="#scads-080"></a></h2>
 <ul><li>

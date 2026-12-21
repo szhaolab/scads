@@ -384,7 +384,8 @@ produce a per-cell disease relevance score:
    frequency file prefixes used for S-LDSC (`baseline_prefix`, `frq_prefix`);
    `chrs` must match the chromosomes S-LDSC was run on.
 4. Estimates how reliable the ranking of the significant cells is: the
-   resolvable-error rank FDR (`rank_fdr`). Calling the top `k` significant cells,
+   resolvable-error rank FDR (`rank_fdr`), from 5,000 draws of the enrichment
+   estimates (`fdr_draws`). Calling the top `k` significant cells,
    a call counts as an error only if the cell is below the cut-off by more than
    one SD of the estimation noise of its score difference with the cells at the
    cut-off.
@@ -460,7 +461,8 @@ ggplot(cs_res$rank_fdr$curve, aes(x = pct, y = fdr)) +
   relevance based on the cell's chromatin accessibility profile.
 - **`z_cell`**: Z-score for each cell, accounting for variance in enrichment
   estimates and correlation between topic annotations.
-- **`p_cell`**: Two-sided p-value for each cell's score.
+- **`p_cell`**: One-sided p-value for each cell's score (enrichment,
+  `alternative = "greater"`).
 - **`ldsc_res_table`**: Raw S-LDSC results per topic. The score uses these
   enrichments directly, without shrinkage.
 - **`rank_fdr`**: Resolvable-error rank FDR of the significant cells (one-sided
@@ -471,7 +473,8 @@ ggplot(cs_res$rank_fdr$curve, aes(x = pct, y = fdr)) +
   near-ties the data cannot resolve are not counted. The FDR is usually highest
   for the very top cells and falls as more cells are called (see `?rank_fdr`).
 - **`cs_dat`**: Intermediate values (`M_i`, `N_i`, the cell topic weights `W`,
-  the floored-topic indicator `drop`) used in score computation.
+  the floored-topic indicator `drop`, the size-floored topics `small`) used in
+  score computation.
 - **`topic_qc`**: One row per topic: S-LDSC enrichment, `Prop._SNPs`, the
   percentage of 0.01 cM blocks overlapped (`pct_blocks`), and whether the topic
   is below the size threshold (`small`), has negative enrichment (`negative`)
@@ -667,7 +670,7 @@ The result list returned by `scads()` has two elements:
   - `p_cell`: P-values per cell
   - `ldsc_res_table`: S-LDSC results per topic
   - `rank_fdr`: Resolvable-error rank FDR of the significant cells
-  - `cs_dat`: Intermediate `M_i`, `N_i`, the cell topic weights `W` and the floored-topic indicator `drop`
+  - `cs_dat`: Intermediate `M_i`, `N_i`, the cell topic weights `W`, the floored-topic indicator `drop` and the size-floored topics `small`
   - `topic_qc`: Per-topic size check and flooring decision
 
 ## Troubleshooting
@@ -681,3 +684,24 @@ The result list returned by `scads()` has two elements:
 | `could not find function "width"` | Make sure `GenomicRanges` is loaded (scads handles this internally) |
 | Paths with spaces break S-LDSC | scads v0.2.0+ handles this via `shQuote()`. If using older versions, use symlinks. |
 | S-LDSC takes too long | Use `chrs = 10` for testing. For production, run on a cluster with `mc.cores`. |
+
+## Using fine-mapping results
+
+In our simulations with few causal variants (sparse settings), the S-LDSC
+estimates of the topic enrichments could be too noisy to rank the top cells
+reliably, which shows as a high rank FDR. When high-quality fine-mapping
+results are available, for example from fine-mapping with in-sample LD, SCADS
+can also use them: it estimates the topic enrichments from the fine-mapped
+variants and scores the cells with these. See [Fine-mapped topic
+enrichment](FineMappedAlternative.html) for this version and when to use it.
+
+The fine-mapped version needs the fine-mapping results, the topic annotation
+BED files written in Step 2 and the 1000 Genomes reference files already
+downloaded for S-LDSC:
+
+```{r eval=FALSE}
+fm  <- finemap_enrichment(susie,                                  # snp, pip, chr, pos, locus
+                          read_topic_beds(output_dir, nTopics = n_topics),
+                          read_finemap_reference(ldscore_dir = ldscore_dir))
+sel <- select_enrichment(cs_res, fm)   # both rank FDRs, the version used, its cell scores
+```

@@ -35,6 +35,14 @@
 #' FDR ([rank_fdr()]), computed among the significant cells (one-sided BH <
 #' `fdr_alpha`) from the enrichments and `Sigma`.
 #'
+#' @section Fine-mapped alternative:
+#' The topic enrichments can instead come from fine-mapping
+#' ([finemap_enrichment()]). [select_enrichment()] takes this function's result
+#' and the fine-mapped enrichments, applies the SCADS selection rule (the
+#' fine-mapped version only if the S-LDSC rank FDR at the top 10% of significant
+#' cells is above 0.1 and the fine-mapped one is lower) and scores the cells with
+#' the chosen version. See `vignette("FineMappedAlternative")`.
+#'
 #' @param topic_res Results from run_fastTopics_res, with Pmat (J×K) and Lmat (I×K)
 #' @param ldsc_res_dir Directory containing k*_output/results/Trait.results
 #' @param trait Trait name used in LDSC results files.
@@ -66,7 +74,8 @@
 #'   coverage.
 #' @param fdr_alpha BH level defining the significant cells ranked by the rank
 #'   FDR. Default 0.05.
-#' @param fdr_draws Number of enrichment draws for the rank FDR. Default 1000.
+#' @param fdr_draws Number of enrichment draws for the rank FDR. Default 5000
+#'   (1000 before 0.9.1).
 #'   Set to 0 to skip it.
 #' @param fdr_seed Random seed for the rank FDR draws. Default 1.
 #' @param chrs Chromosomes the S-LDSC runs used, for the jackknife covariance and
@@ -83,7 +92,8 @@
 #'     [rank_fdr()] (`curve`, `mean_fdr`, `fdr_top10`, `n_sig`, `sig`); `NULL`
 #'     if `fdr_draws = 0`
 #'   - cs_dat: intermediate estimates for calculating cell score, including the
-#'     normalised cell topic weights `W` and the floored-topic indicator `drop`
+#'     normalised cell topic weights `W`, the floored-topic indicator `drop` and
+#'     the topics floored for annotation size, `small` (as passed to [rank_fdr()])
 #'   - topic_qc: one row per topic with the S-LDSC enrichment, `Prop._SNPs`,
 #'     `pct_blocks`, `small` (below the size threshold), `negative` (negative
 #'     enrichment) and `floored`
@@ -91,7 +101,8 @@
 #' @references Tashman KC, Cui R, O'Connor LJ, Neale BM, Finucane HK (2021).
 #'   Significance testing for small annotations in stratified LD-Score
 #'   regression. medRxiv 2021.03.13.21249938.
-#' @seealso [ldsc_jackknife_cov()], [annot_block_coverage()], [rank_fdr()]
+#' @seealso [ldsc_jackknife_cov()], [annot_block_coverage()], [rank_fdr()],
+#'   [select_enrichment()]
 #' @export
 get_cs <- function(topic_res, ldsc_res_dir, trait, nTopics,
                    baseline_prefix = NULL, frq_prefix = NULL,
@@ -102,7 +113,7 @@ get_cs <- function(topic_res, ldsc_res_dir, trait, nTopics,
                    block_coverage = NULL,
                    small_annot = c("floor", "warn"),
                    min_prop_snps = NULL,
-                   fdr_alpha = 0.05, fdr_draws = 1000, fdr_seed = 1,
+                   fdr_alpha = 0.05, fdr_draws = 5000, fdr_seed = 1,
                    chrs = 1:22) {
 
   alternative <- match.arg(alternative)
@@ -306,7 +317,7 @@ get_cs <- function(topic_res, ldsc_res_dir, trait, nTopics,
     Sigma_used    = Sigma_used,
     ldsc_res_table = tau_display,
     rank_fdr       = fdr_res,
-    cs_dat = list(M_i=M_i, N_i=N_i, W=W, drop=drop_k),
+    cs_dat = list(M_i=M_i, N_i=N_i, W=W, drop=drop_k, small=floor_small),
     topic_qc       = topic_qc)
   )
 }
